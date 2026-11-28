@@ -1,12 +1,13 @@
 package com.example.recipecomposeapp.features.recipes.presentation
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recipecomposeapp.Constants.PARAM_CATEGORY_ID
 import com.example.recipecomposeapp.Constants.PARAM_CATEGORY_IMAGE_URL
 import com.example.recipecomposeapp.Constants.PARAM_CATEGORY_TITLE
-import com.example.recipecomposeapp.data.repository.RecipesRepositoryStub
+import com.example.recipecomposeapp.data.repository.RecipesRepository
 import com.example.recipecomposeapp.features.recipes.presentation.model.RecipeUiModel
 import com.example.recipecomposeapp.features.recipes.presentation.model.RecipesUiState
 import com.example.recipecomposeapp.features.recipes.presentation.model.toUiModel
@@ -17,7 +18,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.net.URLDecoder
 
-class RecipesViewModel(private val state: SavedStateHandle) : ViewModel() {
+class RecipesViewModel(
+    private val state: SavedStateHandle,
+    private val repository: RecipesRepository
+) : AndroidViewModel(application = Application()) {
 
     private val _uiState = MutableStateFlow(RecipesUiState())
     val uiState: StateFlow<RecipesUiState> = _uiState.asStateFlow()
@@ -47,7 +51,8 @@ class RecipesViewModel(private val state: SavedStateHandle) : ViewModel() {
             }
             try {
                 val recipes: List<RecipeUiModel> =
-                    RecipesRepositoryStub.getRecipesByCategoryId(categoryId).map { it.toUiModel() }
+                    repository.getRecipesByCategory(categoryId)?.map { it.toUiModel() }
+                        ?: emptyList()
 
                 _uiState.update { state ->
                     state.copy(isLoading = false, recipesList = recipes)

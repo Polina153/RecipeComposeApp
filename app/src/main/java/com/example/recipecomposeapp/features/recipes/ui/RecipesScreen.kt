@@ -14,7 +14,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.rememberAsyncImagePainter
 import com.example.recipecomposeapp.core.ui.ScreenHeader
 import com.example.recipecomposeapp.features.recipes.presentation.RecipesViewModel
@@ -25,9 +24,9 @@ import com.example.recipecomposeapp.ui.theme.Dimens.paddingMedium
 fun RecipesScreen(
     modifier: Modifier = Modifier,
     onRecipeClick: (Int, RecipeUiModel) -> Unit,
+    viewModel: RecipesViewModel
 ) {
 
-    val viewModel: RecipesViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
 
     Column(modifier.fillMaxSize()) {

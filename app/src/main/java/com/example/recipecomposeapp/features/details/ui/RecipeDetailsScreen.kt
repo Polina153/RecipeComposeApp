@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.rememberAsyncImagePainter
 import com.example.recipecomposeapp.core.ui.ScreenHeader
 import com.example.recipecomposeapp.features.details.presentation.RecipeDetailsViewModel
@@ -39,9 +38,7 @@ import kotlin.math.roundToInt
 @Composable
 fun RecipeDetailsScreen(
     modifier: Modifier = Modifier,
-    viewModel: RecipeDetailsViewModel = viewModel(
-        factory = RecipeDetailsViewModel.Factory
-    )
+    viewModel: RecipeDetailsViewModel
 ) {
 
     val context = LocalContext.current
