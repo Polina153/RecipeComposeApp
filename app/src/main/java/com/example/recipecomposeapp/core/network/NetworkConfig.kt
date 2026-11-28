@@ -26,21 +26,21 @@ object RecipesNetwork {
         coerceInputValues = true
     }
 
-    private val client = OkHttpClient.Builder()
-        // Добавляем интерцептор только если сборка отладочная
-        .apply {
-            if (BuildConfig.DEBUG) {
-                addInterceptor(HttpLoggingInterceptor { Log.d(TAG, "$it") }.apply {
-                    level = HttpLoggingInterceptor.Level.BODY
-                })
-            }
+    private val loggingInterceptor = HttpLoggingInterceptor { message ->
+        Log.d(TAG, message)
+    }.apply {
+        level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
         }
-        .readTimeout(15, TimeUnit.SECONDS)
-        .connectTimeout(
-            10,
-            TimeUnit.SECONDS
-        )
-        .callTimeout(60, TimeUnit.SECONDS)
+    }
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(loggingInterceptor)
         .build()
 
     private val retrofit = Retrofit.Builder()
