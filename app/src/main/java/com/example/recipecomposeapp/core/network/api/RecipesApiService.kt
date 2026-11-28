@@ -4,6 +4,7 @@ import com.example.recipecomposeapp.data.model.CategoryDto
 import com.example.recipecomposeapp.data.model.RecipeDto
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface RecipesApiService {
 
@@ -13,7 +14,10 @@ interface RecipesApiService {
     @GET("category/{id}/recipes")
     suspend fun getRecipesByCategory(@Path("id") categoryId: Int): List<RecipeDto>
 
-/*    // Получение рецептов по списку ID
+    @GET("recipe/{id}")
+    suspend fun getRecipeById(@Path("id") recipeId: Int): RecipeDto
+
+    /*// Получение рецептов по списку ID
     @GET("recipes")
     suspend fun getRecipesByIds(@Query("ids") recipeIds: List<Int>): List<RecipeDto>
 

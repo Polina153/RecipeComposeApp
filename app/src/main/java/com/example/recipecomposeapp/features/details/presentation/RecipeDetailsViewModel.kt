@@ -1,19 +1,17 @@
 package com.example.recipecomposeapp.features.details.presentation
 
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.recipecomposeapp.Constants.PARAM_RECIPE_ID
 import com.example.recipecomposeapp.data.repository.RecipesRepository
-import com.example.recipecomposeapp.data.repository.RecipesRepositoryStub
 import com.example.recipecomposeapp.features.details.presentation.model.RecipeDetailsUiState
 import com.example.recipecomposeapp.features.recipes.presentation.model.IngredientUiModel
 import com.example.recipecomposeapp.features.recipes.presentation.model.toUiModel
 import com.example.recipecomposeapp.util.FavoriteDataStoreManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,11 +21,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+const val TAG = "Exception"
+
 class RecipeDetailsViewModel(
+    application: Application,
     private val savedStateHandle: SavedStateHandle,
     private val repository: RecipesRepository,
     private val favoriteDataStoreManager: FavoriteDataStoreManager
-) : ViewModel() {
+) : AndroidViewModel(application) {
 
     private val recipeId: Int = checkNotNull(
         savedStateHandle[PARAM_RECIPE_ID]
@@ -60,51 +61,48 @@ class RecipeDetailsViewModel(
         loadRecipe()
     }
 
-/*    fun initializeWithRecipe(recipe: RecipeUiModel) {
-        // Раскладываем рецепт по полям состояния
-        _baseState.update { state ->
-            state.copy(
-                id = recipe.id,
-                title = recipe.title,
-                imageUrl = recipe.imageUrl,
-                ingredients = recipe.ingredients,
-                method = recipe.method,
-                servings = recipe.servings,
-                currentPortions = recipe.servings,
-                isLoading = false,
-                error = null
-            )
-        }
-        // Устанавливаем ID для реактивной подписки на избранное
-        currentRecipeId.value = recipe.id
-    }*/
-
     fun loadRecipe() {
         viewModelScope.launch {
-            _baseState.update {
-                it.copy(isLoading = true, error = null)
-            }
+            try {
+                _baseState.update {
+                    it.copy(isLoading = true, error = null)
+                }
 
-            val recipe = repository.getRecipeById(recipeId)?.toUiModel()
+                val recipe = repository.getRecipe(recipeId)?.toUiModel()
 
-            if (recipe == null) {
+                if (recipe == null) {
+                    _baseState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Рецепт с ID $recipeId не найден"
+                        )
+                    }
+                    return@launch
+                }
+
+                _baseState.update {
+                    it.copy(
+                        recipe = recipe,
+                        currentPortions = recipe.servings,
+                        isLoading = false,
+                        error = null
+                    )
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.e(
+                    TAG,
+                    "Не удалось загрузить рецепт \$recipeId"
+                )
                 _baseState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Рецепт с ID $recipeId не найден"
+                        error = exception.message
                     )
                 }
-                return@launch
             }
 
-            _baseState.update {
-                it.copy(
-                    recipe = recipe,
-                    currentPortions = recipe.servings,
-                    isLoading = false,
-                    error = null
-                )
-            }
         }
     }
 
@@ -128,27 +126,12 @@ class RecipeDetailsViewModel(
     companion object {
         const val MIN_PORTIONS = 1
         const val MAX_PORTIONS = 12
-
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = requireNotNull(
-                    this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
-                ) {
-                    "Application должен быть доступен в CreationExtras"
-                }
-
-                RecipeDetailsViewModel(
-                    savedStateHandle = createSavedStateHandle(),
-                    repository = RecipesRepositoryStub(),
-                    favoriteDataStoreManager = FavoriteDataStoreManager(application)
-                )
-            }
-        }
     }
 }
 
-private fun com.example.recipecomposeapp.features.recipes.presentation.model.RecipeUiModel
-        .scaleIngredients(portions: Int): List<IngredientUiModel> {
+private fun com.example.recipecomposeapp.features.recipes.presentation.model.RecipeUiModel.scaleIngredients(
+    portions: Int
+): List<IngredientUiModel> {
     if (servings <= 0 || portions <= 0) return ingredients
 
     val multiplier = portions.toDouble() / servings

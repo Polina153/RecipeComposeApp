@@ -2,6 +2,6 @@ package com.example.recipecomposeapp.data.repository
 
 import com.example.recipecomposeapp.data.model.RecipeDto
 
-interface RecipesRepository {
+interface RecipeRepository {
     fun getRecipeById(recipeId: Int): RecipeDto?
 }
