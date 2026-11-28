@@ -1,8 +1,6 @@
 package com.example.recipecomposeapp.features.recipes.presentation
 
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,7 +19,6 @@ import kotlinx.coroutines.launch
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class RecipesViewModel(
     private val state: SavedStateHandle,
     private val repository: RecipesRepository
@@ -101,7 +98,6 @@ class RecipesViewModel(
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun decodeArgument(
         value: String?,
         defaultValue: String
@@ -109,7 +105,7 @@ class RecipesViewModel(
         return if (value.isNullOrBlank()) {
             defaultValue
         } else {
-            URLDecoder.decode(value, StandardCharsets.UTF_8)
+            URLDecoder.decode(value, StandardCharsets.UTF_8.name())
         }
     }
 

@@ -1,6 +1,5 @@
 package com.example.recipecomposeapp
 
-//import com.example.recipecomposeapp.Constants.KEY_RECIPE_OBJECT
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -77,7 +76,8 @@ fun RecipesApp(deepLinkIntent: Intent?) {
                                     categoryImageUrl
                                 )
                             )
-                        }
+                        },
+                        repository = repository
                     )
 
                 }
@@ -111,8 +111,6 @@ fun RecipesApp(deepLinkIntent: Intent?) {
                     RecipesScreen(
                         modifier = Modifier,
                         onRecipeClick = { recipeId, recipe ->
-                            // navController.currentBackStackEntry?.savedStateHandle[KEY_RECIPE_OBJECT] =
-                            //   recipe
                             navController.navigate(Destination.Details.createRoute(recipeId))
                         },
                         viewModel = recipesViewModel
@@ -125,21 +123,17 @@ fun RecipesApp(deepLinkIntent: Intent?) {
                         uriPattern = "recipeapp://recipe/{$PARAM_RECIPE_ID}"
                     })
                 ) { backStackEntry ->
-                    //val recipeId =
-                    //backStackEntry.arguments?.getInt(PARAM_RECIPE_ID) ?: return@composable
-                    //val recipe = getRecipeById(recipeId)?.toUiModel()
                     val context = LocalContext.current
                     val viewModel = remember(backStackEntry) {
                         RecipeDetailsViewModel(
                             context.applicationContext as Application,
                             backStackEntry.savedStateHandle,
                             repository,
-                            favoriteDataStoreManager = FavoriteDataStoreManager(context)
+                            favoriteDataStoreManager = FavoriteDataStoreManager(context.applicationContext)
                         )
                     }
                     RecipeDetailsScreen(
                         modifier = Modifier,
-                        //viewModel(factory = RecipeDetailsViewModel.Factory)
                         viewModel = viewModel
                     )
                 }
