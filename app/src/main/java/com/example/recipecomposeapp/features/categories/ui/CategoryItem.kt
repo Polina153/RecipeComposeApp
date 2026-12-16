@@ -13,11 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import coil3.compose.AsyncImage
-import com.example.recipecomposeapp.R
+import com.example.recipecomposeapp.core.ui.RecipeImage
 import com.example.recipecomposeapp.features.categories.presentation.model.CategoryUiModel
 import com.example.recipecomposeapp.ui.theme.Dimens.cornerExtraLarge
 import com.example.recipecomposeapp.ui.theme.Dimens.elevationMedium
@@ -37,7 +35,16 @@ fun CategoryItem(category: CategoryUiModel, onClick: () -> Unit, modifier: Modif
                 .fillMaxWidth()
                 .padding(paddingSmall)
         ) {
-            AsyncImage(
+            RecipeImage(
+                imageUrl = category.imageUrl,
+                contentDescription = category.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.2f)
+                    .clip(RoundedCornerShape(topStart = cornerExtraLarge, topEnd = cornerExtraLarge)),
+                contentScale = ContentScale.Crop
+            )
+            /*AsyncImage(
                 model = category.imageUrl,
                 contentDescription = "Карточка категорий",
                 modifier = Modifier
@@ -52,7 +59,7 @@ fun CategoryItem(category: CategoryUiModel, onClick: () -> Unit, modifier: Modif
                 contentScale = ContentScale.Crop,
                 placeholder = painterResource(R.drawable.img_placeholder),
                 error = painterResource(R.drawable.img_error)
-            )
+            )*/
             Text(
                 text = category.title,  // заглавные
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

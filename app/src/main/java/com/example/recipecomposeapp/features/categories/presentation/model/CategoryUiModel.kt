@@ -1,7 +1,7 @@
 package com.example.recipecomposeapp.features.categories.presentation.model
 
 import androidx.compose.runtime.Immutable
-import com.example.recipecomposeapp.Constants
+import com.example.recipecomposeapp.Constants.toImageUrl
 import com.example.recipecomposeapp.data.model.CategoryDto
 
 @Immutable
@@ -17,8 +17,7 @@ fun CategoryDto.toUiModel(): CategoryUiModel {
         id = id,
         title = title,
         description = description,
-        imageUrl =
-            if (imageUrl.startsWith("http")) imageUrl else Constants.ASSETS_URI_PREFIX + imageUrl
+        imageUrl = imageUrl.toImageUrl(),
     )
 
 }

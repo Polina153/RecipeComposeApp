@@ -4,6 +4,7 @@ import android.os.Parcelable
 import androidx.compose.runtime.Immutable
 import com.example.recipecomposeapp.Constants
 import com.example.recipecomposeapp.Constants.DEFAULT_PORTIONS
+import com.example.recipecomposeapp.Constants.toImageUrl
 import com.example.recipecomposeapp.data.model.RecipeDto
 import kotlinx.parcelize.Parcelize
 
@@ -25,8 +26,7 @@ fun RecipeDto.toUiModel(): RecipeUiModel {
         title = title,
         ingredients = ingredients.map { it.toUiModel() },
         method = method,
-        imageUrl =
-            if (imageUrl.startsWith("http")) imageUrl else Constants.ASSETS_URI_PREFIX + imageUrl,
+        imageUrl = imageUrl.toImageUrl(),
         isFavorite = false,
         servings = servings?.takeIf { it > 0 } ?: DEFAULT_PORTIONS
     )
